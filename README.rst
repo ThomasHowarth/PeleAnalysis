@@ -9,7 +9,28 @@ available at ::
 
 AMReX is required for these tools, and is available https://github.com/AMReX-Codes/amrex
 
-In order to build these processing tools, you should clone or fork the amrex repository, and set the environment variable ``AMREX_HOME`` to point to the local folder where that is placed.  Then clone this repository, ``cd Src`` and edit the ``GNUmakefile`` to select which tool to build.  If AMReX is configured properly, a stand-alone executable will be built locally, based on the selected options, including spatial dimension (2 or 3), compiler choices, whether to build with MPI and/or OpenMP enabled, and whether to build a debugging or optimized version.  Note that some of the tools require building a companion f90 source file - you must manually set the flag in the ``GNUmakefile`` accordingly.  More extensive documentation is available (see building instructions below).
+Building
+--------
+
+AMReX and PelePhysics come in as git submodules, so no separate checkout is needed ::
+
+    git clone --recursive https://github.com/AMReX-Combustion/PeleAnalysis.git
+    cd PeleAnalysis/Src
+    make -j8 EBASE=grad DIM=3
+
+``EBASE`` names the tool, i.e. the ``.cpp`` file in ``Src`` without its extension.  The
+usual AMReX options apply on the command line: ``DIM`` (2 or 3), ``COMP``, ``USE_MPI``,
+``USE_OMP`` and ``DEBUG``.  Companion Fortran kernels and extra AMReX components are
+added by ``Src/GNUmakefile`` automatically.  ``decimateMEF`` needs qslim built first
+(``make qslim EBASE=decimateMEF``, which needs the OpenGL headers), and ``convert2hdf5``
+needs HDF5 with the ZFP filter.
+
+To build every tool and report any that fail, as CI does ::
+
+    Tools/buildAllTools.sh
+
+The AMRComplex tools have their own makefile, ``Src/GNUmakefile.AMRComplex``, and their
+own build-and-verify script, ``Tools/amrBuildAndTest.sh``; see ``Src/README.md``.
 
 Contributions
 -------------
@@ -20,20 +41,20 @@ To add a new feature to PeleAnalysis, the procedure is:
 
     git checkout -b AmazingNewFeature
 
-2. Develop the feature, merging changes often from the `master` branch into your AmazingNewFeature branch ::
+2. Develop the feature, merging changes often from the `development` branch into your AmazingNewFeature branch ::
    
     git commit -m "Developed AmazingNewFeature"
-    git checkout master
-    git pull                     [fix any identified conflicts between local and remote branches of "master"]
+    git checkout development
+    git pull                     [fix any identified conflicts between local and remote branches of "development"]
     git checkout AmazingNewFeature
-    git merge master        [fix any identified conflicts between "master" and "AmazingNewFeature"]
+    git merge development        [fix any identified conflicts between "development" and "AmazingNewFeature"]
 
 3. Push feature branch to PeleAnalysis repository (if you have write access, otherwise fork the repo and
 push the new branch to your fork)::
 
     git push -u origin AmazingNewFeature [Note: -u option required only for the first push of new branch]
 
-4.  Submit a merge request through the github project page - be sure you are requesting to merge your branch to the master branch.
+4.  Submit a merge request through the github project page - be sure you are requesting to merge your branch to the development branch.
 
 
 

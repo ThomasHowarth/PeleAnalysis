@@ -161,10 +161,10 @@ main (int   argc,
           auto& flat_fab = mf_flat[mfi];
           Array4<Real> const& flat_arr = flat_fab.array();
 
-          AMREX_LAUNCH_HOST_DEVICE_FUSIBLE_LAMBDA ( tile_box, thread_box,
+          // Host loop: the += into the flattened fab is not GPU-safe.
           {
-            const auto lo = lbound(thread_box);
-            const auto hi = ubound(thread_box);
+            const auto lo = lbound(tile_box);
+            const auto hi = ubound(tile_box);
 
             if (dir==0) {
               int ilo = flat_box.smallEnd(dir);
@@ -196,7 +196,7 @@ main (int   argc,
                 }
               }
             }
-          });
+          }
         }
         res_mf.ParallelAdd(mf_flat,0,i,1);
       }

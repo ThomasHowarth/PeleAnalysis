@@ -53,6 +53,7 @@ Src/Backtrace.*
 Src/tmp_build_dir/
 Src/*.ex
 amr_test_logs/
+build_logs/
 amrComplex_mpi_test/
 amrComplex_shape_test/
 amrContour_mef_test/

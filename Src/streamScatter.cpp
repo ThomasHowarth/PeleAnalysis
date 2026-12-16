@@ -1,4 +1,11 @@
+#include <list>
+
 #include "AMReX_ParmParse.H"
+
+#if AMREX_SPACEDIM != 3
+#error "streamScatter interpolates over surface triangles and is 3D only: build with DIM=3"
+#endif
+
 #include "AMReX_MultiFab.H"
 #include "AMReX_VisMF.H"
 #include "AMReX_ParallelDescriptor.H"

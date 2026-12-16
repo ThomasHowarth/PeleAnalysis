@@ -11,6 +11,8 @@
 #include <AMReX_BLFort.H>
 
 using namespace amrex;
+using std::string;
+using std::vector;
 
 extern "C"
 {

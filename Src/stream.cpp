@@ -1,3 +1,4 @@
+#include <list>
 #include <string>
 #include <iostream>
 #include <set>
@@ -17,6 +18,8 @@
 #endif
 
 using namespace amrex;
+using std::string;
+using std::vector;
 
 extern "C" {
   void vtrace(const Real* T,    const int* T_lo,    const int* T_hi,    const int* nT,

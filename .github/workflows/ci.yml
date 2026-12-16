@@ -106,37 +106,42 @@ jobs:
           cmake --version
           sudo apt-get update && sudo apt-get install libgl1-mesa-dev libglu1-mesa-dev
           make qslim EBASE=decimateMEF ${{matrix.amrex_build_args}};
-      - name: Dependency (sundials)
-        working-directory: ${{env.MODELSPECIFIC_WORKING_DIRECTORY}}
-        run: |
-          cmake --version
-          make TPL ${{matrix.amrex_build_args}};
-      - name: Test (Src)
-        working-directory: ${{env.BASE_WORKING_DIRECTORY}}
+      - name: Build all tools
+        working-directory: ${{env.PELE_ANALYSIS_HOME}}
         run: |
           ccache -z
-          for TYPE in template avgPlotfiles isosurface decimateMEF partStream; do \
-            printf "\n-------- ${TYPE} --------\n";
-            make -j ${{env.NPROCS}} EBASE=${TYPE} USE_CCACHE=TRUE ${{matrix.amrex_build_args}}; \
-            make realclean; \
-            if [ $? -ne 0 ]; then exit 1; fi; \
-          done
-      - name: Src ccache report
-        working-directory: ${{env.BASE_WORKING_DIRECTORY}}
+          JOBS=${{env.NPROCS}} LOGDIR=${{github.workspace}}/build_logs \
+            Tools/buildAllTools.sh USE_CCACHE=TRUE ${{matrix.amrex_build_args}}
+      - name: Upload build logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs-${{matrix.comp}}
+          path: ${{github.workspace}}/build_logs
+      - name: ccache report
         run: |
           ccache -s
           du -hs ${HOME}/.cache/ccache
-      - name: Test (ModelSpecificAnalysis)
-        working-directory: ${{env.MODELSPECIFIC_WORKING_DIRECTORY}}
+
+  # Builds the AMRComplex/AMRContour/AMRGradient tools and runs their
+  # exact-answer verification suites, serial and under MPI.
+  AMRComplexTests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - name: Install MPI
+        run: sudo apt-get update && sudo apt-get install -y libopenmpi-dev openmpi-bin
+      - name: Build and test
         run: |
-          ccache -z
-          for TYPE in plotTransportCoeff plotTYtoLe; do \
-            make -j ${{env.NPROCS}} EBASE=${TYPE} USE_CCACHE=TRUE ${{matrix.amrex_build_args}}; \
-            make realclean; \
-            if [ $? -ne 0 ]; then exit 1; fi; \
-          done
-      - name: ModelSpecificAnalysis ccache report
-        working-directory: ${{env.MODELSPECIFIC_WORKING_DIRECTORY}}
-        run: |
-          ccache -s
-          du -hs ${HOME}/.cache/ccache
+          AMREX_HOME=${{github.workspace}}/Submodules/PelePhysics/Submodules/amrex \
+          MPIRUN="mpirun --oversubscribe" RANKS="1 2 4" JOBS=$(nproc) \
+          LOGDIR=${{github.workspace}}/amr_test_logs \
+            Tools/amrBuildAndTest.sh
+      - name: Upload test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: amr-test-logs
+          path: ${{github.workspace}}/amr_test_logs

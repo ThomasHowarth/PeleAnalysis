@@ -11,38 +11,11 @@ USE_MPI       = FALSE
 USE_OMP       = FALSE
 USE_CUDA      = FALSE
 
-# Executable
-# Uncomment the desired exec
-EBASE		= template
-#EBASE		= convert2hdf5
-#EBASE         = grad
-#EBASE		= jpdf
-#EBASE         = combinePlts
-#EBASE         = isosurface
-#EBASE         = flattenAMRFile
-#EBASE         = filterPlt
-#EBASE         = curvature
-#EBASE         = surfMEFtoDAT
-#EBASE         = surfDATtoMEF
-#EBASE          = amrToFE
-#EBASE         = conditionalMean
-#EBASE		= isosurface
-#EBASE		= decimateMEF
-#EBASE         = subPlt
-
-#BROKEN
-#EBASE         = avgToPlane
-
-#STREAM TOOLS - need combining/fixing/work
-#EBASE         = stream
-#EBASE         = partStream
-#EBASE         = stream2plt
-#EBASE         = sampleStreamlines
-#EBASE         = streamScatter
-#EBASE         = streamSub
-#EBASE         = streamTubeStats
-
-
+# Executable: the tool to build, named after its .cpp file in this directory.
+# Set it on the command line rather than editing this file:
+#   make -j8 EBASE=grad DIM=3
+# Tools/buildAllTools.sh builds every tool and lists the few that are skipped.
+EBASE ?= template
 
 CEXE_sources += $(EBASE).cpp
 
@@ -50,6 +23,21 @@ ifeq ($(EBASE),partStream)
   USE_PARTICLES = TRUE
   CEXE_headers += StreamData.H    StreamPC.H
   CEXE_sources += StreamData.cpp  StreamPC.cpp
+endif
+
+ifeq ($(EBASE),stream2plt)
+  CEXE_headers += StreamData.H
+  CEXE_sources += StreamData.cpp
+endif
+
+# Tools with a companion Fortran kernel
+ifeq ($(EBASE),stream)
+  f90EXE_sources += stream_nd.f90
+  NEED_AMR = TRUE
+endif
+
+ifeq ($(EBASE),sampleStreamlines)
+  f90EXE_sources += sampleStreamlines_nd.f90
 endif
 
 ifeq ($(EBASE),$(filter $(EBASE), isosurface buildDistance))

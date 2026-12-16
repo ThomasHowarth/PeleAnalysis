@@ -18,6 +18,10 @@ all: $(executable)
 #--------------
 Adirs := Base Boundary Extern/amrdata AmrCore LinearSolvers/MLMG
 
+ifeq ($(NEED_AMR),TRUE)
+  Adirs += Amr
+endif
+
 ifeq ($(USE_PARTICLES),TRUE)
   Adirs += Particle
 endif
